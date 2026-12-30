@@ -279,5 +279,6 @@ class TtsManager(
         const val UTTERANCE_FRAUD_SHEET = "upidefender_fraud_sheet"
         const val UTTERANCE_PLACEHOLDER = "upidefender_placeholder"
         const val UTTERANCE_ANALYZER = "upidefender_analyzer"
+        const val UTTERANCE_SCREENSHOT = "upidefender_screenshot"
     }
 }

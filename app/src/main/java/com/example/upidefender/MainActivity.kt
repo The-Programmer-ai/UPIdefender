@@ -28,6 +28,7 @@ import com.example.upidefender.tts.TtsManager
 import com.example.upidefender.tts.TtsStatus
 import com.example.upidefender.ui.screens.AppDestination
 import com.example.upidefender.ui.screens.CheckLinkOrQrScreen
+import com.example.upidefender.ui.screens.CheckScreenshotScreen
 import com.example.upidefender.ui.screens.HomeScreen
 import com.example.upidefender.ui.screens.PlaceholderScreen
 import com.example.upidefender.ui.screens.ReportFraudSheet
@@ -184,9 +185,23 @@ fun UPIdefenderApp(
                 modifier = contentModifier,
             )
 
-            AppDestination.CHECK_SCREENSHOT,
-            AppDestination.RECENT_PAYMENTS,
-            -> PlaceholderScreen(
+            AppDestination.CHECK_SCREENSHOT -> CheckScreenshotScreen(
+                selectedLanguage = selectedLanguage,
+                strings = strings,
+                ttsStatus = ttsStatus,
+                onLanguageSelected = ::switchLanguage,
+                onBack = {
+                    ttsManager.stop()
+                    currentDestination = AppDestination.HOME
+                },
+                onSpeakText = { text ->
+                    toggleSpeech(TtsManager.UTTERANCE_SCREENSHOT, text)
+                },
+                onInstallVoice = { ttsManager.openVoiceInstallSettings(context) },
+                modifier = contentModifier,
+            )
+
+            AppDestination.RECENT_PAYMENTS -> PlaceholderScreen(
                 destination = currentDestination,
                 selectedLanguage = selectedLanguage,
                 strings = strings,
