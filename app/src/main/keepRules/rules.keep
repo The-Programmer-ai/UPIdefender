@@ -4,9 +4,16 @@
 # For more details, see
 #   https://d.android.com/r/tools/r8/keep-rules
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Keep Google Play Services & ML Kit Barcode Scanner / OCR entry points
+-keep class com.google.mlkit.vision.codescanner.** { *; }
+-keep class com.google.mlkit.vision.text.** { *; }
+-keep class com.google.mlkit.vision.common.** { *; }
+-keep class com.google.android.gms.common.** { *; }
+-keep class com.google.android.gms.tasks.** { *; }
+
+# Keep NotificationListenerService implementation intact
+-keep class com.example.upidefender.payments.PaymentNotificationService { *; }
+
+# Suppress harmless optional annotations warnings from transitive Play Services jars
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
