@@ -1,26 +1,37 @@
 package com.example.upidefender
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import com.example.upidefender.i18n.AppStrings
+import com.example.upidefender.i18n.Language
+import com.example.upidefender.tts.TtsManager
+import com.example.upidefender.tts.TtsStatus
+import com.example.upidefender.ui.screens.AppDestination
+import com.example.upidefender.ui.screens.HomeScreen
+import com.example.upidefender.ui.screens.PlaceholderScreen
+import com.example.upidefender.ui.screens.ReportFraudSheet
 import com.example.upidefender.ui.theme.UPIdefenderTheme
+
+private const val PREFS_NAME = "upidefender_prefs"
+private const val KEY_LANGUAGE_CODE = "selected_language_code"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,58 +45,177 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@PreviewScreenSizes
 @Composable
 fun UPIdefenderApp() {
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+    val context = LocalContext.current
+    val prefs = remember(context) {
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
 
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            AppDestinations.entries.forEach {
-                item(
-                    icon = {
-                        Icon(
-                            painterResource(it.icon),
-                            contentDescription = it.label
-                        )
-                    },
-                    label = { Text(it.label) },
-                    selected = it == currentDestination,
-                    onClick = { currentDestination = it }
-                )
-            }
+    var selectedLanguage by rememberSaveable {
+        mutableStateOf(Language.fromCode(prefs.getString(KEY_LANGUAGE_CODE, Language.EN.code)))
+    }
+    var currentDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
+    var showFraudSheet by rememberSaveable { mutableStateOf(false) }
+    var ttsStatus by remember { mutableStateOf<TtsStatus>(TtsStatus.Initializing) }
+
+    val ttsManager = remember(context) {
+        TtsManager(
+            context = context,
+            initialLanguage = selectedLanguage,
+            onStatusChanged = { newStatus -> ttsStatus = newStatus },
+        )
+    }
+
+    DisposableEffect(ttsManager) {
+        onDispose { ttsManager.shutdown() }
+    }
+
+    val strings = AppStrings.of(selectedLanguage)
+
+    fun switchLanguage(language: Language) {
+        if (language == selectedLanguage) return
+        ttsManager.stop()
+        selectedLanguage = language
+        prefs.edit().putString(KEY_LANGUAGE_CODE, language.code).apply()
+        ttsManager.setLanguage(language)
+    }
+
+    fun toggleSpeech(utteranceId: String, text: String) {
+        val isThisSpeaking = ttsStatus is TtsStatus.Speaking &&
+            (ttsStatus as TtsStatus.Speaking).utteranceId == utteranceId
+        if (isThisSpeaking) {
+            ttsManager.stop()
+        } else {
+            ttsManager.speak(
+                text = text,
+                language = selectedLanguage,
+                utteranceId = utteranceId,
+            )
         }
-    ) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
+    }
+
+    BackHandler(enabled = currentDestination != AppDestination.HOME && !showFraudSheet) {
+        ttsManager.stop()
+        currentDestination = AppDestination.HOME
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { innerPadding ->
+        val contentModifier = Modifier.padding(innerPadding)
+
+        when (currentDestination) {
+            AppDestination.HOME -> HomeScreen(
+                selectedLanguage = selectedLanguage,
+                strings = strings,
+                ttsStatus = ttsStatus,
+                onLanguageSelected = ::switchLanguage,
+                onOpenDestination = { destination ->
+                    ttsManager.stop()
+                    currentDestination = destination
+                },
+                onToggleSafetySpeech = {
+                    toggleSpeech(TtsManager.UTTERANCE_SAFETY, strings.safetySpeechText)
+                },
+                onInstallVoice = { ttsManager.openVoiceInstallSettings(context) },
+                onOpenReportFraud = {
+                    ttsManager.stop()
+                    showFraudSheet = true
+                },
+                modifier = contentModifier,
+            )
+
+            AppDestination.SCAN_QR,
+            AppDestination.CHECK_SCREENSHOT,
+            AppDestination.RECENT_PAYMENTS,
+            -> PlaceholderScreen(
+                destination = currentDestination,
+                selectedLanguage = selectedLanguage,
+                strings = strings,
+                ttsStatus = ttsStatus,
+                onLanguageSelected = ::switchLanguage,
+                onBack = {
+                    ttsManager.stop()
+                    currentDestination = AppDestination.HOME
+                },
+                onSpeakText = { text ->
+                    toggleSpeech(TtsManager.UTTERANCE_PLACEHOLDER, text)
+                },
+                onInstallVoice = { ttsManager.openVoiceInstallSettings(context) },
+                onOpenReportFraud = {
+                    ttsManager.stop()
+                    showFraudSheet = true
+                },
+                modifier = contentModifier,
+            )
+        }
+
+        if (showFraudSheet) {
+            ReportFraudSheet(
+                strings = strings,
+                ttsStatus = ttsStatus,
+                onToggleSpeech = {
+                    toggleSpeech(TtsManager.UTTERANCE_FRAUD_SHEET, strings.fraudSheetSpeechText)
+                },
+                onInstallVoice = { ttsManager.openVoiceInstallSettings(context) },
+                onDismiss = {
+                    ttsManager.stop()
+                    showFraudSheet = false
+                },
             )
         }
     }
 }
 
-enum class AppDestinations(
-    val label: String,
-    val icon: Int,
-) {
-    HOME("Home", R.drawable.ic_home),
-    FAVORITES("Favorites", R.drawable.ic_favorite),
-    PROFILE("Profile", R.drawable.ic_account_box),
-}
-
+@Preview(showBackground = true)
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+private fun HomeScreenPreviewEn() {
+    UPIdefenderTheme {
+        HomeScreen(
+            selectedLanguage = Language.EN,
+            strings = AppStrings.of(Language.EN),
+            ttsStatus = TtsStatus.Ready(Language.EN),
+            onLanguageSelected = {},
+            onOpenDestination = {},
+            onToggleSafetySpeech = {},
+            onInstallVoice = {},
+            onOpenReportFraud = {},
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+private fun HomeScreenPreviewHi() {
     UPIdefenderTheme {
-        Greeting("Android")
+        HomeScreen(
+            selectedLanguage = Language.HI,
+            strings = AppStrings.of(Language.HI),
+            ttsStatus = TtsStatus.LanguageMissing(Language.HI),
+            onLanguageSelected = {},
+            onOpenDestination = {},
+            onToggleSafetySpeech = {},
+            onInstallVoice = {},
+            onOpenReportFraud = {},
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeScreenPreviewBn() {
+    UPIdefenderTheme {
+        HomeScreen(
+            selectedLanguage = Language.BN,
+            strings = AppStrings.of(Language.BN),
+            ttsStatus = TtsStatus.Ready(Language.BN),
+            onLanguageSelected = {},
+            onOpenDestination = {},
+            onToggleSafetySpeech = {},
+            onInstallVoice = {},
+            onOpenReportFraud = {},
+        )
     }
 }
