@@ -1,6 +1,7 @@
 package com.example.upidefender
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -12,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +27,7 @@ import com.example.upidefender.i18n.Language
 import com.example.upidefender.tts.TtsManager
 import com.example.upidefender.tts.TtsStatus
 import com.example.upidefender.ui.screens.AppDestination
+import com.example.upidefender.ui.screens.CheckLinkOrQrScreen
 import com.example.upidefender.ui.screens.HomeScreen
 import com.example.upidefender.ui.screens.PlaceholderScreen
 import com.example.upidefender.ui.screens.ReportFraudSheet
@@ -34,19 +37,43 @@ private const val PREFS_NAME = "upidefender_prefs"
 private const val KEY_LANGUAGE_CODE = "selected_language_code"
 
 class MainActivity : ComponentActivity() {
+    private var incomingSharedText by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        incomingSharedText = extractSharedText(intent)
         enableEdgeToEdge()
         setContent {
             UPIdefenderTheme {
-                UPIdefenderApp()
+                UPIdefenderApp(
+                    sharedText = incomingSharedText,
+                    onSharedTextConsumed = { incomingSharedText = null },
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val shared = extractSharedText(intent)
+        if (!shared.isNullOrBlank()) {
+            incomingSharedText = shared
+        }
+    }
+
+    private fun extractSharedText(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_SEND) return null
+        if (intent.type?.startsWith("text/plain") != true) return null
+        return intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.takeIf { it.isNotEmpty() }
     }
 }
 
 @Composable
-fun UPIdefenderApp() {
+fun UPIdefenderApp(
+    sharedText: String? = null,
+    onSharedTextConsumed: () -> Unit = {},
+) {
     val context = LocalContext.current
     val prefs = remember(context) {
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -69,6 +96,14 @@ fun UPIdefenderApp() {
 
     DisposableEffect(ttsManager) {
         onDispose { ttsManager.shutdown() }
+    }
+
+    LaunchedEffect(sharedText) {
+        if (!sharedText.isNullOrBlank()) {
+            ttsManager.stop()
+            showFraudSheet = false
+            currentDestination = AppDestination.SCAN_QR
+        }
     }
 
     val strings = AppStrings.of(selectedLanguage)
@@ -127,7 +162,28 @@ fun UPIdefenderApp() {
                 modifier = contentModifier,
             )
 
-            AppDestination.SCAN_QR,
+            AppDestination.SCAN_QR -> CheckLinkOrQrScreen(
+                selectedLanguage = selectedLanguage,
+                strings = strings,
+                ttsStatus = ttsStatus,
+                sharedText = sharedText,
+                onSharedTextConsumed = onSharedTextConsumed,
+                onLanguageSelected = ::switchLanguage,
+                onBack = {
+                    ttsManager.stop()
+                    currentDestination = AppDestination.HOME
+                },
+                onSpeakResult = { text ->
+                    toggleSpeech(TtsManager.UTTERANCE_ANALYZER, text)
+                },
+                onInstallVoice = { ttsManager.openVoiceInstallSettings(context) },
+                onOpenReportFraud = {
+                    ttsManager.stop()
+                    showFraudSheet = true
+                },
+                modifier = contentModifier,
+            )
+
             AppDestination.CHECK_SCREENSHOT,
             AppDestination.RECENT_PAYMENTS,
             -> PlaceholderScreen(
