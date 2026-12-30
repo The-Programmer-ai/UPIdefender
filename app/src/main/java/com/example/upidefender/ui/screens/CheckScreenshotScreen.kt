@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,6 +52,8 @@ import com.example.upidefender.analyzer.ScreenshotValidationResult
 import com.example.upidefender.analyzer.ScreenshotValidator
 import com.example.upidefender.i18n.Language
 import com.example.upidefender.i18n.LocalizedStrings
+import com.example.upidefender.payments.PaymentLogRepository
+import com.example.upidefender.payments.PaymentCredit
 import com.example.upidefender.tts.TtsManager
 import com.example.upidefender.tts.TtsStatus
 import com.example.upidefender.ui.components.LanguageSwitcherBar
@@ -61,6 +64,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -85,6 +89,8 @@ fun CheckScreenshotScreen(
     var result by remember { mutableStateOf<ScreenshotValidationResult?>(null) }
     var notice by remember { mutableStateOf(ScreenshotNotice.NONE) }
     var showExtractedText by rememberSaveable { mutableStateOf(false) }
+    var notificationAccessEnabled by remember { mutableStateOf(PaymentLogRepository.hasNotificationAccess(context)) }
+    var matchingCredit by remember { mutableStateOf<PaymentCredit?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -130,6 +136,15 @@ fun CheckScreenshotScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        while (true) {
+            notificationAccessEnabled = PaymentLogRepository.hasNotificationAccess(context)
+            matchingCredit = result?.amountRupees?.takeIf { notificationAccessEnabled }
+                ?.let { PaymentLogRepository.matchingCredit(context, it) }
+            delay(1500)
+        }
+    }
+
     val preview by produceState<ImageBitmap?>(initialValue = null, imageUri) {
         value = withContext(Dispatchers.IO) {
             imageUri?.let { uri -> runCatching {
@@ -162,7 +177,7 @@ fun CheckScreenshotScreen(
         TtsStatusBanner(ttsStatus, strings, onInstallVoice)
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            Button(onClick = { picker.launch(ActivityResultContracts.PickVisualMedia.ImageOnly) }, modifier = Modifier.weight(1f).heightIn(min = 54.dp)) {
+            Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.weight(1f).heightIn(min = 54.dp)) {
                 Text(copy.pickImage)
             }
             OutlinedButton(onClick = {
@@ -187,7 +202,17 @@ fun CheckScreenshotScreen(
         }
 
         Surface(shape = RoundedCornerShape(12.dp), color = AppTheme.safetyColors.warningContainer, modifier = Modifier.fillMaxWidth()) {
-            Text(copy.disclaimer, modifier = Modifier.padding(14.dp), color = AppTheme.safetyColors.onWarningContainer, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold))
+            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(copy.disclaimer, color = AppTheme.safetyColors.onWarningContainer, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
+                ListenToggleButton(
+                    isSpeaking = isSpeaking,
+                    listenLabel = strings.listenButton,
+                    stopLabel = strings.stopButton,
+                    onClick = { onSpeakText(copy.listenText) },
+                    containerColor = AppTheme.safetyColors.warning,
+                    contentColor = Color.White,
+                )
+            }
         }
 
         when (notice) {
@@ -206,10 +231,9 @@ fun CheckScreenshotScreen(
                             RiskLevel.CAUTION -> copy.riskCaution
                             RiskLevel.HIGH_RISK -> copy.riskHigh
                         }, color = palette.second, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
-                        ListenToggleButton(isSpeaking, strings.listenButton, strings.stopButton, { onSpeakText(copy.listenText) }, palette.third, Color.White)
                     }
                     FieldLine(copy.amountLabel, checked.amountRupees?.let { "₹${String.format(java.util.Locale.ROOT, "%.2f", it)}" } ?: copy.notFound)
-                    FieldLine(copy.statusLabel, statusLabel(checked.status, copy))
+                    FieldLine(copy.statusLabel, statusLabel(checked.status, strings))
                     FieldLine(copy.referenceLabel, checked.referenceId ?: copy.notFound)
                     FieldLine(copy.dateLabel, checked.timestamp ?: copy.notFound)
                     HorizontalDivider(color = palette.third.copy(alpha = 0.4f))
@@ -220,15 +244,67 @@ fun CheckScreenshotScreen(
                     }, color = palette.second, style = MaterialTheme.typography.bodyLarge)
                     if (checked.reasons.any { it.name == "INCOMPLETE_STATUS" }) Text(copy.pendingWarning, color = palette.second, fontWeight = FontWeight.Bold)
                     if (checked.timestamp == null) Text(copy.timestampMissing, color = palette.second)
-                    Text(copy.disclaimer, color = palette.second, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold))
                     OutlinedButton(onClick = { showExtractedText = !showExtractedText }, modifier = Modifier.fillMaxWidth()) {
                         Text(if (showExtractedText) copy.hideText else copy.viewText)
                     }
                     if (showExtractedText) Text(checked.extractedText.ifBlank { copy.notFound }, style = MaterialTheme.typography.bodyMedium)
                 }
             }
+
+            checked.amountRupees?.let { amount ->
+                when {
+                    !notificationAccessEnabled -> Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = AppTheme.safetyColors.warningContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(copyPaymentsAccess(strings), Modifier.padding(14.dp), color = AppTheme.safetyColors.onWarningContainer)
+                    }
+                    matchingCredit != null -> Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = AppTheme.safetyColors.safeContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        val age = relativePaymentAge(matchingCredit!!.timestampMillis, strings)
+                        Text(
+                            strings.payments.matchFound.format(String.format(java.util.Locale.ROOT, "%.2f", amount), age),
+                            Modifier.padding(14.dp),
+                            color = AppTheme.safetyColors.onSafeContainer,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                        )
+                    }
+                    else -> {
+                        val warning = strings.payments.matchMissing.format(String.format(java.util.Locale.ROOT, "%.2f", amount))
+                        LaunchedEffect(checked.amountRupees, notificationAccessEnabled) {
+                            delay(1800)
+                            if (PaymentLogRepository.matchingCredit(context, checked.amountRupees) == null) {
+                                onSpeakText(warning)
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = AppTheme.safetyColors.dangerContainer,
+                            border = androidx.compose.foundation.BorderStroke(2.dp, AppTheme.safetyColors.danger),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(warning, Modifier.padding(14.dp), color = AppTheme.safetyColors.onDangerContainer, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold))
+                        }
+                    }
+                }
+            }
         }
         Spacer(Modifier.heightIn(min = 2.dp))
+    }
+}
+
+private fun copyPaymentsAccess(strings: LocalizedStrings): String = strings.payments.accessUnavailable
+
+private fun relativePaymentAge(timestamp: Long, strings: LocalizedStrings): String {
+    val minutes = ((System.currentTimeMillis() - timestamp).coerceAtLeast(0L) / 60_000L)
+    return when {
+        minutes == 0L -> strings.payments.justNow
+        minutes < 60L -> strings.payments.minutesAgo.format(minutes)
+        else -> strings.payments.hoursAgo.format(minutes / 60L)
     }
 }
 

@@ -31,6 +31,7 @@ import com.example.upidefender.ui.screens.CheckLinkOrQrScreen
 import com.example.upidefender.ui.screens.CheckScreenshotScreen
 import com.example.upidefender.ui.screens.HomeScreen
 import com.example.upidefender.ui.screens.PlaceholderScreen
+import com.example.upidefender.ui.screens.RecentPaymentsScreen
 import com.example.upidefender.ui.screens.ReportFraudSheet
 import com.example.upidefender.ui.theme.UPIdefenderTheme
 
@@ -201,8 +202,7 @@ fun UPIdefenderApp(
                 modifier = contentModifier,
             )
 
-            AppDestination.RECENT_PAYMENTS -> PlaceholderScreen(
-                destination = currentDestination,
+            AppDestination.RECENT_PAYMENTS -> RecentPaymentsScreen(
                 selectedLanguage = selectedLanguage,
                 strings = strings,
                 ttsStatus = ttsStatus,
@@ -212,13 +212,9 @@ fun UPIdefenderApp(
                     currentDestination = AppDestination.HOME
                 },
                 onSpeakText = { text ->
-                    toggleSpeech(TtsManager.UTTERANCE_PLACEHOLDER, text)
+                    toggleSpeech(TtsManager.UTTERANCE_PAYMENTS, text)
                 },
                 onInstallVoice = { ttsManager.openVoiceInstallSettings(context) },
-                onOpenReportFraud = {
-                    ttsManager.stop()
-                    showFraudSheet = true
-                },
                 modifier = contentModifier,
             )
         }

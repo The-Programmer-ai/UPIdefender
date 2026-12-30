@@ -47,6 +47,27 @@ data class ScreenshotStrings(
     val modelError: String,
 )
 
+data class PaymentStrings(
+    val title: String,
+    val subtitle: String,
+    val accessTitle: String,
+    val accessExplanation: String,
+    val accessButton: String,
+    val restrictedSettingsTip: String,
+    val emptyTitle: String,
+    val emptyBody: String,
+    val readLatest: String,
+    val demoButton: String,
+    val demoLabel: String,
+    val appLabel: String,
+    val minutesAgo: String,
+    val hoursAgo: String,
+    val justNow: String,
+    val matchFound: String,
+    val matchMissing: String,
+    val accessUnavailable: String,
+)
+
 data class LocalizedStrings(
     val appName: String,
     val appTagline: String,
@@ -93,6 +114,7 @@ data class LocalizedStrings(
     val screenshotPlaceholder: PlaceholderStrings,
     val paymentsPlaceholder: PlaceholderStrings,
     val screenshot: ScreenshotStrings,
+    val payments: PaymentStrings,
     val analyzer: AnalyzerStrings,
 )
 
@@ -199,6 +221,19 @@ object AppStrings {
             unreadableTitle = "Could not read payment details", unreadableBody = "The image may be blurry or contain no readable text. Try a clearer, well-lit image.",
             captureFailed = "Could not open the camera. Please choose an image instead.", modelError = "Text reading is unavailable right now. Check Google Play services and try again.",
         ),
+        payments = PaymentStrings(
+            title = "Recent Received Payments", subtitle = "Credit alerts found on this phone",
+            accessTitle = "Turn on payment alert access",
+            accessExplanation = "We only read payment credit alerts to verify money arrived. No bank login, PIN, or OTP is read. Everything stays on your phone.",
+            accessButton = "Open notification access settings",
+            restrictedSettingsTip = "Android 13+ sideloaded APK tip: if the switch is greyed out, open App Info → tap ⋮ → Allow restricted settings, then return here.",
+            emptyTitle = "No received payments yet", emptyBody = "Matching incoming credit alerts will appear here after notification access is enabled.",
+            readLatest = "Read Latest Payment", demoButton = "How to test / Add demo sample alert", demoLabel = "DEMO SAMPLE — not a real payment",
+            appLabel = "App / sender", minutesAgo = "%d mins ago", hoursAgo = "%d hrs ago", justNow = "Just now",
+            matchFound = "Matching ₹%s credit alert found on your phone %s ago (still confirm in your UPI app).",
+            matchMissing = "WARNING: No ₹%s payment notification was received on this phone! Do NOT hand over goods until your own UPI app shows the money.",
+            accessUnavailable = "Notification access is off, so this screenshot cannot be cross-checked against payment alerts.",
+        ),
         analyzer = AnalyzerAppStrings.of(Language.EN),
     )
 
@@ -297,6 +332,19 @@ object AppStrings {
             unreadableTitle = "भुगतान की जानकारी नहीं पढ़ सके", unreadableBody = "तस्वीर धुँधली हो सकती है या उसमें पढ़ने योग्य टेक्स्ट नहीं है। साफ़ और अच्छी रोशनी वाली तस्वीर लें।",
             captureFailed = "कैमरा नहीं खुला। कृपया तस्वीर चुनें।", modelError = "अभी टेक्स्ट नहीं पढ़ सके। Google Play services जाँचकर फिर कोशिश करें।",
         ),
+        payments = PaymentStrings(
+            title = "हाल में मिले भुगतान", subtitle = "इस फ़ोन पर मिले क्रेडिट अलर्ट",
+            accessTitle = "भुगतान अलर्ट की अनुमति चालू करें",
+            accessExplanation = "हम केवल पैसे आने की पुष्टि के लिए भुगतान क्रेडिट अलर्ट पढ़ते हैं। बैंक लॉगिन, PIN या OTP नहीं पढ़ते। सारी जानकारी आपके फ़ोन पर रहती है।",
+            accessButton = "नोटिफ़िकेशन अनुमति सेटिंग खोलें",
+            restrictedSettingsTip = "Android 13+ में APK इंस्टॉल करने पर: स्विच धूसर हो तो App Info खोलें → ⋮ दबाएँ → Allow restricted settings चुनें, फिर यहाँ लौटें।",
+            emptyTitle = "अभी कोई भुगतान नहीं मिला", emptyBody = "अनुमति चालू होने पर आने वाले भुगतान अलर्ट यहाँ दिखेंगे।",
+            readLatest = "नवीनतम भुगतान सुनें", demoButton = "जाँच कैसे करें / डेमो अलर्ट जोड़ें", demoLabel = "डेमो नमूना — असली भुगतान नहीं",
+            appLabel = "ऐप / भेजने वाला", minutesAgo = "%d मिनट पहले", hoursAgo = "%d घंटे पहले", justNow = "अभी",
+            matchFound = "₹%s का मिलता-जुलता क्रेडिट अलर्ट आपके फ़ोन पर %s पहले मिला (फिर भी अपने UPI ऐप में जाँचें)।",
+            matchMissing = "चेतावनी: इस फ़ोन पर ₹%s का भुगतान अलर्ट नहीं आया! अपने UPI ऐप में पैसे दिखने तक सामान न दें।",
+            accessUnavailable = "नोटिफ़िकेशन अनुमति बंद है, इसलिए इस स्क्रीनशॉट का भुगतान अलर्ट से मिलान नहीं हो सका।",
+        ),
         analyzer = AnalyzerAppStrings.of(Language.HI),
     )
 
@@ -394,6 +442,19 @@ object AppStrings {
             viewText = "পড়া লেখা দেখুন", hideText = "পড়া লেখা লুকান", extractedText = "ছবি থেকে পড়া লেখা",
             unreadableTitle = "পেমেন্টের তথ্য পড়া যায়নি", unreadableBody = "ছবিটি ঝাপসা হতে পারে বা পড়ার মতো লেখা নেই। পরিষ্কার ও ভালো আলোয় ছবি তুলুন।",
             captureFailed = "ক্যামেরা খোলা যায়নি। একটি ছবি বাছুন।", modelError = "এখন লেখা পড়া যাচ্ছে না। Google Play services দেখে আবার চেষ্টা করুন।",
+        ),
+        payments = PaymentStrings(
+            title = "সাম্প্রতিক প্রাপ্ত পেমেন্ট", subtitle = "এই ফোনে পাওয়া ক্রেডিট অ্যালার্ট",
+            accessTitle = "পেমেন্ট অ্যালার্টের অনুমতি চালু করুন",
+            accessExplanation = "টাকা এসেছে কি না যাচাই করতে আমরা শুধু পেমেন্ট ক্রেডিট অ্যালার্ট পড়ি। ব্যাঙ্ক লগইন, PIN বা OTP পড়ি না। সব তথ্য আপনার ফোনেই থাকে।",
+            accessButton = "নোটিফিকেশন অ্যাক্সেস সেটিংস খুলুন",
+            restrictedSettingsTip = "Android 13+ এ APK ইনস্টল করলে: সুইচ ধূসর থাকলে App Info খুলুন → ⋮ চাপুন → Allow restricted settings বাছুন, তারপর এখানে ফিরুন।",
+            emptyTitle = "এখনও কোনও পেমেন্ট নেই", emptyBody = "অনুমতি চালু হলে আসা পেমেন্ট অ্যালার্ট এখানে দেখা যাবে।",
+            readLatest = "সর্বশেষ পেমেন্ট শুনুন", demoButton = "কীভাবে পরীক্ষা করবেন / ডেমো অ্যালার্ট যোগ করুন", demoLabel = "ডেমো নমুনা — আসল পেমেন্ট নয়",
+            appLabel = "অ্যাপ / প্রেরক", minutesAgo = "%d মিনিট আগে", hoursAgo = "%d ঘণ্টা আগে", justNow = "এইমাত্র",
+            matchFound = "₹%s-এর মেলা ক্রেডিট অ্যালার্ট আপনার ফোনে %s আগে পাওয়া গেছে (তবুও নিজের UPI অ্যাপে যাচাই করুন)।",
+            matchMissing = "সতর্কতা: এই ফোনে ₹%s-এর কোনও পেমেন্ট নোটিফিকেশন আসেনি! নিজের UPI অ্যাপে টাকা না দেখা পর্যন্ত পণ্য দেবেন না।",
+            accessUnavailable = "নোটিফিকেশন অ্যাক্সেস বন্ধ, তাই এই স্ক্রিনশটটি পেমেন্ট অ্যালার্টের সঙ্গে মেলানো যায়নি।",
         ),
         analyzer = AnalyzerAppStrings.of(Language.BN),
     )

@@ -280,5 +280,6 @@ class TtsManager(
         const val UTTERANCE_PLACEHOLDER = "upidefender_placeholder"
         const val UTTERANCE_ANALYZER = "upidefender_analyzer"
         const val UTTERANCE_SCREENSHOT = "upidefender_screenshot"
+        const val UTTERANCE_PAYMENTS = "upidefender_payments"
     }
 }
