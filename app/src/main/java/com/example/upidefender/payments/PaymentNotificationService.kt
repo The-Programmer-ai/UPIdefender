@@ -29,7 +29,7 @@ class PaymentNotificationService : NotificationListenerService() {
 
         val appName = runCatching {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
-        }.getOrDefault("Payment app")
+        }.getOrDefault(PaymentLogRepository.GENERIC_APP_SENTINEL)
         PaymentLogRepository.addCredit(
             this,
             PaymentCredit(amount, appName, sbn.postTime.takeIf { it > 0L } ?: System.currentTimeMillis()),

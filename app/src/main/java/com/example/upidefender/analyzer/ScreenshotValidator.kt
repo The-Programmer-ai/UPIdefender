@@ -1,7 +1,5 @@
 package com.example.upidefender.analyzer
 
-import java.util.Locale
-
 enum class PaymentScreenshotStatus {
     COMPLETED,
     PENDING,
@@ -40,7 +38,6 @@ object ScreenshotValidator {
     private val timestampRegex = Regex(
         "(?i)\\b(?:[0-3]?\\d[/-][01]?\\d[/-](?:20)?\\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+[0-3]?\\d,?\\s+20\\d{2})(?:\\s+(?:at\\s+)?[0-2]?\\d:[0-5]\\d(?:\\s*(?:am|pm))?)?\\b|\\b[0-2]?\\d:[0-5]\\d\\s*(?:am|pm)\\b",
     )
-    private val pendingRegex = Regex("(?i)\\b(?:pending|processing|initiated|waiting)\\b")
     private val failedRegex = Regex("(?i)\\b(?:failed|declined|cancelled|canceled)\\b")
     private val completedRegex = Regex("(?i)\\b(?:paid|successful|completed|received)\\b")
 

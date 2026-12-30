@@ -446,22 +446,38 @@ fun CheckLinkOrQrScreen(
             }
         }
 
-        // Color-coded analysis result card
+        // Color-coded analysis result card (or concise neutral prompt when input is empty)
         if (analysisResult != null) {
-            AnalysisResultCard(
-                result = analysisResult,
-                strings = strings,
-                isSpeaking = isSpeakingResult,
-                onToggleSpeech = {
-                    val spoken = analyzerStrings.spokenSummary(
-                        level = analysisResult.riskLevel,
-                        reasons = analysisResult.reasons,
-                        nextStepKey = analysisResult.nextStepKey,
+            if (analysisResult.nextStepKey == com.example.upidefender.analyzer.NextStepKey.EMPTY_INPUT) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = safetyColors.warningContainer,
+                    border = BorderStroke(1.dp, safetyColors.warningBorder),
+                ) {
+                    Text(
+                        text = analyzerStrings.nextStepText(analysisResult.nextStepKey),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        color = safetyColors.onWarningContainer,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                     )
-                    onSpeakResult(spoken)
-                },
-                onOpenReportFraud = onOpenReportFraud,
-            )
+                }
+            } else {
+                AnalysisResultCard(
+                    result = analysisResult,
+                    strings = strings,
+                    isSpeaking = isSpeakingResult,
+                    onToggleSpeech = {
+                        val spoken = analyzerStrings.spokenSummary(
+                            level = analysisResult.riskLevel,
+                            reasons = analysisResult.reasons,
+                            nextStepKey = analysisResult.nextStepKey,
+                        )
+                        onSpeakResult(spoken)
+                    },
+                    onOpenReportFraud = onOpenReportFraud,
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(10.dp))

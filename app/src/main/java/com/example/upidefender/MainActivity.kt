@@ -26,11 +26,11 @@ import com.example.upidefender.i18n.AppStrings
 import com.example.upidefender.i18n.Language
 import com.example.upidefender.tts.TtsManager
 import com.example.upidefender.tts.TtsStatus
+import com.example.upidefender.ui.components.AboutSafetyLimitsDialog
 import com.example.upidefender.ui.screens.AppDestination
 import com.example.upidefender.ui.screens.CheckLinkOrQrScreen
 import com.example.upidefender.ui.screens.CheckScreenshotScreen
 import com.example.upidefender.ui.screens.HomeScreen
-import com.example.upidefender.ui.screens.PlaceholderScreen
 import com.example.upidefender.ui.screens.RecentPaymentsScreen
 import com.example.upidefender.ui.screens.ReportFraudSheet
 import com.example.upidefender.ui.theme.UPIdefenderTheme
@@ -86,6 +86,7 @@ fun UPIdefenderApp(
     }
     var currentDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
     var showFraudSheet by rememberSaveable { mutableStateOf(false) }
+    var showSafetyLimitsDialog by rememberSaveable { mutableStateOf(false) }
     var ttsStatus by remember { mutableStateOf<TtsStatus>(TtsStatus.Initializing) }
 
     val ttsManager = remember(context) {
@@ -104,6 +105,7 @@ fun UPIdefenderApp(
         if (!sharedText.isNullOrBlank()) {
             ttsManager.stop()
             showFraudSheet = false
+            showSafetyLimitsDialog = false
             currentDestination = AppDestination.SCAN_QR
         }
     }
@@ -132,7 +134,7 @@ fun UPIdefenderApp(
         }
     }
 
-    BackHandler(enabled = currentDestination != AppDestination.HOME && !showFraudSheet) {
+    BackHandler(enabled = currentDestination != AppDestination.HOME && !showFraudSheet && !showSafetyLimitsDialog) {
         ttsManager.stop()
         currentDestination = AppDestination.HOME
     }
@@ -156,10 +158,17 @@ fun UPIdefenderApp(
                 onToggleSafetySpeech = {
                     toggleSpeech(TtsManager.UTTERANCE_SAFETY, strings.safetySpeechText)
                 },
+                onToggleEmergencySpeech = {
+                    toggleSpeech(TtsManager.UTTERANCE_EMERGENCY, strings.emergencySpeechText)
+                },
                 onInstallVoice = { ttsManager.openVoiceInstallSettings(context) },
                 onOpenReportFraud = {
                     ttsManager.stop()
                     showFraudSheet = true
+                },
+                onOpenSafetyLimits = {
+                    ttsManager.stop()
+                    showSafetyLimitsDialog = true
                 },
                 modifier = contentModifier,
             )
@@ -233,6 +242,22 @@ fun UPIdefenderApp(
                 },
             )
         }
+
+        if (showSafetyLimitsDialog) {
+            val isSpeakingLimits = ttsStatus is TtsStatus.Speaking &&
+                (ttsStatus as TtsStatus.Speaking).utteranceId == TtsManager.UTTERANCE_SAFETY_LIMITS
+            AboutSafetyLimitsDialog(
+                strings = strings,
+                isSpeaking = isSpeakingLimits,
+                onToggleSpeech = {
+                    toggleSpeech(TtsManager.UTTERANCE_SAFETY_LIMITS, strings.safetyLimits.speechText)
+                },
+                onDismiss = {
+                    ttsManager.stop()
+                    showSafetyLimitsDialog = false
+                },
+            )
+        }
     }
 }
 
@@ -247,8 +272,10 @@ private fun HomeScreenPreviewEn() {
             onLanguageSelected = {},
             onOpenDestination = {},
             onToggleSafetySpeech = {},
+            onToggleEmergencySpeech = {},
             onInstallVoice = {},
             onOpenReportFraud = {},
+            onOpenSafetyLimits = {},
         )
     }
 }
@@ -264,8 +291,10 @@ private fun HomeScreenPreviewHi() {
             onLanguageSelected = {},
             onOpenDestination = {},
             onToggleSafetySpeech = {},
+            onToggleEmergencySpeech = {},
             onInstallVoice = {},
             onOpenReportFraud = {},
+            onOpenSafetyLimits = {},
         )
     }
 }
@@ -281,8 +310,10 @@ private fun HomeScreenPreviewBn() {
             onLanguageSelected = {},
             onOpenDestination = {},
             onToggleSafetySpeech = {},
+            onToggleEmergencySpeech = {},
             onInstallVoice = {},
             onOpenReportFraud = {},
+            onOpenSafetyLimits = {},
         )
     }
 }

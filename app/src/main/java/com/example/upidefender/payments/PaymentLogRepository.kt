@@ -18,6 +18,8 @@ object PaymentLogRepository {
     private const val PREFS = "verified_payment_log"
     private const val KEY_CREDITS = "credits_json"
     private const val MAX_CREDITS = 25
+    const val GENERIC_APP_SENTINEL = "__generic_payment_app__"
+    const val DEMO_APP_SENTINEL = "__demo_sample__"
 
     @Synchronized
     fun recent(context: Context): List<PaymentCredit> = decode(
@@ -34,7 +36,7 @@ object PaymentLogRepository {
 
     @Synchronized
     fun addDemoCredit(context: Context, now: Long = System.currentTimeMillis()) {
-        val credits = (recent(context) + PaymentCredit(250.0, "Demo sample alert", now, isDemo = true))
+        val credits = (recent(context) + PaymentCredit(250.0, DEMO_APP_SENTINEL, now, isDemo = true))
             .sortedByDescending { it.timestampMillis }
             .take(MAX_CREDITS)
         persist(context, credits)
@@ -80,7 +82,7 @@ object PaymentLogRepository {
             if (!amount.isFinite() || amount <= 0.0) return@mapNotNull null
             PaymentCredit(
                 amountRupees = amount,
-                senderOrApp = item.optString("app", "Payment alert"),
+                senderOrApp = item.optString("app", GENERIC_APP_SENTINEL),
                 timestampMillis = item.optLong("time", 0L),
                 isDemo = item.optBoolean("demo", false),
             )

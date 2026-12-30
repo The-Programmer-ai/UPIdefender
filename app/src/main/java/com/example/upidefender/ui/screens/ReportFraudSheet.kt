@@ -1,10 +1,5 @@
 package com.example.upidefender.ui.screens
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,8 +14,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +43,8 @@ import com.example.upidefender.tts.TtsManager
 import com.example.upidefender.tts.TtsStatus
 import com.example.upidefender.ui.components.ListenToggleButton
 import com.example.upidefender.ui.components.TtsStatusBanner
+import com.example.upidefender.ui.components.dial1930
+import com.example.upidefender.ui.components.openCybercrimePortal
 import com.example.upidefender.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,6 +70,7 @@ fun ReportFraudSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 20.dp),
@@ -163,7 +163,7 @@ fun ReportFraudSheet(
             Spacer(modifier = Modifier.height(2.dp))
 
             Button(
-                onClick = { dial1930(context) },
+                onClick = { dial1930(context, strings.dialerUnavailableToast) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 54.dp),
@@ -186,7 +186,7 @@ fun ReportFraudSheet(
             }
 
             OutlinedButton(
-                onClick = { openCybercrimePortal(context) },
+                onClick = { openCybercrimePortal(context, strings.browserUnavailableToast) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
@@ -221,23 +221,5 @@ fun ReportFraudSheet(
                 )
             }
         }
-    }
-}
-
-private fun dial1930(context: Context) {
-    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:1930"))
-    try {
-        context.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, "1930", Toast.LENGTH_SHORT).show()
-    }
-}
-
-private fun openCybercrimePortal(context: Context) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://cybercrime.gov.in"))
-    try {
-        context.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, "https://cybercrime.gov.in", Toast.LENGTH_SHORT).show()
     }
 }
