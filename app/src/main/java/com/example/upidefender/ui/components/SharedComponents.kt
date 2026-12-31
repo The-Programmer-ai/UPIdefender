@@ -57,7 +57,7 @@ fun LanguageSwitcherBar(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(4.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         tonalElevation = 0.dp,
@@ -85,7 +85,7 @@ fun LanguageSwitcherBar(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 44.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(2.dp))
                         .background(containerColor)
                         .semantics { selected = isSelected }
                         .clickable(role = Role.Tab) { onLanguageSelected(language) }
@@ -121,7 +121,7 @@ fun ListenToggleButton(
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = 44.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(2.dp),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = activeColor,
@@ -190,7 +190,7 @@ fun TtsStatusBanner(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(4.dp),
         color = containerColor,
         border = BorderStroke(1.dp, borderColor),
     ) {
@@ -219,7 +219,7 @@ fun TtsStatusBanner(
                 OutlinedButton(
                     onClick = onInstallVoice,
                     modifier = Modifier.heightIn(min = 42.dp),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(2.dp),
                     border = BorderStroke(1.dp, contentColor),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = contentColor),
                 ) {
@@ -263,6 +263,7 @@ fun AboutSafetyLimitsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(4.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         icon = {
             Icon(
@@ -285,7 +286,7 @@ fun AboutSafetyLimitsDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(2.dp),
                     color = safetyColors.safeContainer,
                     border = BorderStroke(1.dp, safetyColors.safe.copy(alpha = 0.4f)),
                 ) {

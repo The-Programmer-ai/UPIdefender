@@ -65,6 +65,7 @@ fun ReportFraudSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
@@ -89,7 +90,7 @@ fun ReportFraudSheet(
                     Box(
                         modifier = Modifier
                             .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(4.dp))
                             .background(safetyColors.dangerContainer),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -167,7 +168,7 @@ fun ReportFraudSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 54.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(2.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = safetyColors.danger,
                     contentColor = Color.White,
@@ -190,7 +191,7 @@ fun ReportFraudSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(2.dp),
                 border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = MaterialTheme.colorScheme.primary,

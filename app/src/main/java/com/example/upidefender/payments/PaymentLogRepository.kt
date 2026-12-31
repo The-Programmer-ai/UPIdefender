@@ -21,10 +21,18 @@ object PaymentLogRepository {
     const val GENERIC_APP_SENTINEL = "__generic_payment_app__"
     const val DEMO_APP_SENTINEL = "__demo_sample__"
 
+    private var cachedCredits: List<PaymentCredit>? = null
+
     @Synchronized
-    fun recent(context: Context): List<PaymentCredit> = decode(
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_CREDITS, null),
-    )
+    fun recent(context: Context): List<PaymentCredit> {
+        cachedCredits?.let { return it }
+        val decoded = decode(
+            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_CREDITS, null),
+        )
+        cachedCredits = decoded
+        return decoded
+    }
 
     @Synchronized
     fun addCredit(context: Context, credit: PaymentCredit) {
@@ -62,6 +70,7 @@ object PaymentLogRepository {
     }
 
     private fun persist(context: Context, credits: List<PaymentCredit>) {
+        cachedCredits = credits
         val array = JSONArray()
         credits.forEach { credit ->
             array.put(JSONObject()

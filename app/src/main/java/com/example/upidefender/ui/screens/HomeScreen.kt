@@ -100,7 +100,7 @@ fun HomeScreen(
                 Box(
                     modifier = Modifier
                         .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(4.dp))
                         .background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -130,7 +130,7 @@ fun HomeScreen(
             Button(
                 onClick = onOpenReportFraud,
                 modifier = Modifier.heightIn(min = 44.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(2.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = safetyColors.danger,
@@ -221,9 +221,9 @@ fun HomeScreen(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .clickable(role = Role.Button, onClick = onOpenSafetyLimits),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(4.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
@@ -278,9 +278,9 @@ private fun LargeActionCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(4.dp))
             .clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(4.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
         shadowElevation = 1.dp,
@@ -295,7 +295,7 @@ private fun LargeActionCard(
             Box(
                 modifier = Modifier
                     .size(58.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(4.dp))
                     .background(iconContainerColor),
                 contentAlignment = Alignment.Center,
             ) {
@@ -356,7 +356,7 @@ private fun SafetyGuideCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(4.dp),
         color = safetyColors.warningContainer,
         border = BorderStroke(1.5.dp, safetyColors.warningBorder),
     ) {
@@ -454,9 +454,9 @@ private fun SafetyGuideCard(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(2.dp))
                             .clickable(role = Role.Checkbox, onClick = onToggle),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(2.dp),
                         color = if (isChecked) {
                             safetyColors.safeContainer
                         } else {
@@ -501,7 +501,7 @@ private fun SafetyGuideCard(
             if (allChecked) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(2.dp),
                     color = safetyColors.safeContainer,
                 ) {
                     Row(
@@ -545,7 +545,7 @@ private fun EmergencyReportingCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(4.dp),
         color = safetyColors.dangerContainer,
         border = BorderStroke(1.5.dp, safetyColors.danger),
     ) {
@@ -599,7 +599,7 @@ private fun EmergencyReportingCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(2.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = safetyColors.danger,
                     contentColor = Color.White,
@@ -622,7 +622,7 @@ private fun EmergencyReportingCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(2.dp),
                 border = BorderStroke(1.5.dp, safetyColors.danger),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = safetyColors.onDangerContainer,
@@ -647,7 +647,7 @@ private fun EmergencyReportingCard(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(2.dp))
                     .clickable(role = Role.Button, onClick = onOpenDetails)
                     .padding(vertical = 4.dp),
             )

@@ -1,7 +1,9 @@
 package com.example.upidefender.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -9,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 @Immutable
 data class SafetyColors(
@@ -88,19 +91,19 @@ private val LightColorScheme = lightColorScheme(
 
 private val DarkColorScheme = darkColorScheme(
     primary = NavyPrimaryDark,
-    onPrimary = Color(0xFF061E4A),
+    onPrimary = Color(0xFF041A33),
     primaryContainer = NavyPrimaryContainerDark,
     onPrimaryContainer = OnNavyPrimaryContainerDark,
     secondary = SafeGreenDark,
-    onSecondary = Color(0xFF042E12),
+    onSecondary = Color(0xFF032413),
     secondaryContainer = SafeGreenContainerDark,
     onSecondaryContainer = OnSafeGreenContainerDark,
     tertiary = TealAccentDark,
-    onTertiary = Color(0xFF002F38),
+    onTertiary = Color(0xFF061E26),
     tertiaryContainer = TealContainerDark,
     onTertiaryContainer = OnTealContainerDark,
     error = AlertRedDark,
-    onError = Color(0xFF4B0C08),
+    onError = Color(0xFF420A07),
     errorContainer = AlertRedContainerDark,
     onErrorContainer = OnAlertRedContainerDark,
     background = DarkBackground,
@@ -113,6 +116,15 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = DarkOutline,
 )
 
+/** Crisp, legacy square-cornered shapes across all Material 3 components. */
+val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(2.dp),
+    small = RoundedCornerShape(2.dp),
+    medium = RoundedCornerShape(4.dp),
+    large = RoundedCornerShape(4.dp),
+    extraLarge = RoundedCornerShape(6.dp),
+)
+
 val LocalSafetyColors = staticCompositionLocalOf { LightSafetyColors }
 
 object AppTheme {
@@ -122,7 +134,8 @@ object AppTheme {
 
 /**
  * Intentionally disables dynamic Material You colors so warning/safe/emergency
- * semantics (amber, green, red, navy) remain unmistakable on every shopkeeper phone.
+ * semantics (amber, trust green, red, deep blue, black-slate) remain unmistakable
+ * on every shopkeeper phone.
  */
 @Composable
 fun UPIdefenderTheme(
@@ -136,6 +149,7 @@ fun UPIdefenderTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography,
+            shapes = AppShapes,
             content = content,
         )
     }

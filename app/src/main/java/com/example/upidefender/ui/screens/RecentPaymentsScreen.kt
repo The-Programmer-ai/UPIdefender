@@ -39,6 +39,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.upidefender.R
 import com.example.upidefender.i18n.Language
 import com.example.upidefender.i18n.LocalizedStrings
@@ -75,12 +78,15 @@ fun RecentPaymentsScreen(
     val isSpeaking = ttsStatus is TtsStatus.Speaking &&
         ttsStatus.utteranceId == TtsManager.UTTERANCE_PAYMENTS
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            accessEnabled = PaymentLogRepository.hasNotificationAccess(context)
-            credits = PaymentLogRepository.recent(context)
-            now = System.currentTimeMillis()
-            delay(1500)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner, context) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                accessEnabled = PaymentLogRepository.hasNotificationAccess(context)
+                credits = PaymentLogRepository.recent(context)
+                now = System.currentTimeMillis()
+                delay(3000)
+            }
         }
     }
 
@@ -113,7 +119,7 @@ fun RecentPaymentsScreen(
 
         if (!accessEnabled) {
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(4.dp),
                 color = AppTheme.safetyColors.tealContainer,
                 border = BorderStroke(1.5.dp, AppTheme.safetyColors.teal.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth(),
@@ -141,13 +147,13 @@ fun RecentPaymentsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(2.dp),
                     ) {
                         Text(copy.accessButton)
                     }
                     if (settingsOpenFailed) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(2.dp),
                             color = AppTheme.safetyColors.warningContainer,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -169,7 +175,7 @@ fun RecentPaymentsScreen(
         } else {
             if (credits.isEmpty()) {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(4.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     modifier = Modifier.fillMaxWidth(),
@@ -187,7 +193,7 @@ fun RecentPaymentsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(2.dp),
                 ) {
                     Text(copy.demoButton)
                 }
@@ -214,7 +220,7 @@ fun RecentPaymentsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(2.dp),
                 ) {
                     Text(copy.demoButton)
                 }
@@ -241,7 +247,7 @@ private fun PaymentRow(
     val senderLabel = resolveSenderLabel(payment, strings)
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(4.dp),
         border = BorderStroke(
             1.dp,
             if (payment.isDemo) AppTheme.safetyColors.warningBorder else MaterialTheme.colorScheme.outline,

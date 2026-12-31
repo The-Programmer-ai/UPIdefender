@@ -4,8 +4,11 @@ import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 class PaymentNotificationService : NotificationListenerService() {
+    private val appLabelCache = ConcurrentHashMap<String, String>()
+
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         sbn ?: return
         val notification = sbn.notification ?: return
@@ -15,8 +18,14 @@ class PaymentNotificationService : NotificationListenerService() {
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString().orEmpty()
         val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
             ?.joinToString(" ") { it.toString() }.orEmpty()
-        val transientText = listOf(title, text, bigText, lines).filter(String::isNotBlank).joinToString(" ")
-        if (transientText.isBlank()) return
+        if (title.isBlank() && text.isBlank() && bigText.isBlank() && lines.isBlank()) return
+
+        val transientText = buildString {
+            if (title.isNotBlank()) append(title).append(' ')
+            if (text.isNotBlank()) append(text).append(' ')
+            if (bigText.isNotBlank()) append(bigText).append(' ')
+            if (lines.isNotBlank()) append(lines)
+        }
 
         val lower = transientText.lowercase(Locale.ROOT)
         if (excludedTextRegex.containsMatchIn(lower) || !incomingCreditRegex.containsMatchIn(lower)) return
@@ -24,16 +33,24 @@ class PaymentNotificationService : NotificationListenerService() {
             (match.groups[1]?.value ?: match.groups[2]?.value)
                 ?.replace(",", "")?.toDoubleOrNull()?.takeIf { it > 0.0 }
         } ?: return
-        val packageName = sbn.packageName.orEmpty()
-        if (packageName !in knownPaymentPackages && !incomingCreditRegex.containsMatchIn(lower)) return
 
-        val appName = runCatching {
-            packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
-        }.getOrDefault(PaymentLogRepository.GENERIC_APP_SENTINEL)
+        val packageName = sbn.packageName.orEmpty()
+        val appName = resolveAppLabel(packageName)
         PaymentLogRepository.addCredit(
             this,
             PaymentCredit(amount, appName, sbn.postTime.takeIf { it > 0L } ?: System.currentTimeMillis()),
         )
+    }
+
+    private fun resolveAppLabel(packageName: String): String {
+        if (packageName.isBlank()) return PaymentLogRepository.GENERIC_APP_SENTINEL
+        return appLabelCache.getOrPut(packageName) {
+            runCatching {
+                packageManager.getApplicationLabel(
+                    packageManager.getApplicationInfo(packageName, 0),
+                ).toString()
+            }.getOrDefault(PaymentLogRepository.GENERIC_APP_SENTINEL)
+        }
     }
 
     companion object {
@@ -45,18 +62,6 @@ class PaymentNotificationService : NotificationListenerService() {
         )
         private val excludedTextRegex = Regex(
             "(?i)\\b(?:requested|requesting|collect|debit(?:ed)?|failed|failure|otp|one[- ]time password)\\b",
-        )
-        private val knownPaymentPackages = setOf(
-            "com.google.android.apps.nbu.paisa.user",
-            "com.phonepe.app",
-            "net.one97.paytm",
-            "in.org.npci.upiapp",
-            "in.amazon.mShop.android.shopping",
-            "com.google.android.apps.messaging",
-            "com.samsung.android.messaging",
-            "com.android.mms",
-            "com.oneplus.mms",
-            "com.miui.mms",
         )
     }
 }

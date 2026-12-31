@@ -39,6 +39,10 @@ object ScreenshotValidator {
         "(?i)\\b(?:[0-3]?\\d[/-][01]?\\d[/-](?:20)?\\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+[0-3]?\\d,?\\s+20\\d{2})(?:\\s+(?:at\\s+)?[0-2]?\\d:[0-5]\\d(?:\\s*(?:am|pm))?)?\\b|\\b[0-2]?\\d:[0-5]\\d\\s*(?:am|pm)\\b",
     )
     private val failedRegex = Regex("(?i)\\b(?:failed|declined|cancelled|canceled)\\b")
+    private val pendingRegex = Regex("(?i)\\bpending\\b")
+    private val processingRegex = Regex("(?i)\\bprocessing\\b")
+    private val initiatedRegex = Regex("(?i)\\binitiated\\b")
+    private val waitingRegex = Regex("(?i)\\bwaiting\\b")
     private val completedRegex = Regex("(?i)\\b(?:paid|successful|completed|received)\\b")
 
     fun validate(text: String): ScreenshotValidationResult {
@@ -54,10 +58,10 @@ object ScreenshotValidator {
             ?: standaloneReferenceRegex.find(normalized)?.value
         val status = when {
             failedRegex.containsMatchIn(normalized) -> PaymentScreenshotStatus.FAILED
-            Regex("(?i)\\bpending\\b").containsMatchIn(normalized) -> PaymentScreenshotStatus.PENDING
-            Regex("(?i)\\bprocessing\\b").containsMatchIn(normalized) -> PaymentScreenshotStatus.PROCESSING
-            Regex("(?i)\\binitiated\\b").containsMatchIn(normalized) -> PaymentScreenshotStatus.INITIATED
-            Regex("(?i)\\bwaiting\\b").containsMatchIn(normalized) -> PaymentScreenshotStatus.WAITING
+            pendingRegex.containsMatchIn(normalized) -> PaymentScreenshotStatus.PENDING
+            processingRegex.containsMatchIn(normalized) -> PaymentScreenshotStatus.PROCESSING
+            initiatedRegex.containsMatchIn(normalized) -> PaymentScreenshotStatus.INITIATED
+            waitingRegex.containsMatchIn(normalized) -> PaymentScreenshotStatus.WAITING
             completedRegex.containsMatchIn(normalized) -> PaymentScreenshotStatus.COMPLETED
             else -> PaymentScreenshotStatus.UNKNOWN
         }

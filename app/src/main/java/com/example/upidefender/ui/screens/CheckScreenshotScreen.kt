@@ -2,6 +2,7 @@ package com.example.upidefender.ui.screens
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.Settings
@@ -50,6 +51,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.upidefender.R
 import com.example.upidefender.analyzer.PaymentScreenshotStatus
 import com.example.upidefender.analyzer.RiskLevel
@@ -153,12 +157,24 @@ fun CheckScreenshotScreen(
         }
     }
 
-    LaunchedEffect(result) {
-        while (true) {
-            notificationAccessEnabled = PaymentLogRepository.hasNotificationAccess(context)
-            matchingCredit = result?.amountRupees?.takeIf { notificationAccessEnabled }
-                ?.let { PaymentLogRepository.matchingCredit(context, it) }
-            delay(2000)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner, context, result) {
+        val targetAmount = result?.amountRupees
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            if (targetAmount == null) {
+                notificationAccessEnabled = PaymentLogRepository.hasNotificationAccess(context)
+                matchingCredit = null
+                return@repeatOnLifecycle
+            }
+            while (true) {
+                notificationAccessEnabled = PaymentLogRepository.hasNotificationAccess(context)
+                matchingCredit = if (notificationAccessEnabled) {
+                    PaymentLogRepository.matchingCredit(context, targetAmount)
+                } else {
+                    null
+                }
+                delay(3000)
+            }
         }
     }
 
@@ -214,7 +230,7 @@ fun CheckScreenshotScreen(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 54.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(2.dp),
             ) {
                 Text(copy.pickImage, maxLines = 2)
             }
@@ -222,6 +238,7 @@ fun CheckScreenshotScreen(
                 onClick = {
                     runCatching {
                         val directory = File(context.cacheDir, "payment-captures").apply { mkdirs() }
+                        cleanupStaleCaptures(directory, keepUri = imageUri)
                         val file = File.createTempFile("payment_", ".jpg", directory)
                         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                     }.onSuccess { uri ->
@@ -235,14 +252,14 @@ fun CheckScreenshotScreen(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 54.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(2.dp),
             ) {
                 Text(copy.takePhoto, maxLines = 2)
             }
         }
 
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(4.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             modifier = Modifier.fillMaxWidth(),
@@ -281,7 +298,7 @@ fun CheckScreenshotScreen(
         }
 
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(4.dp),
             color = AppTheme.safetyColors.warningContainer,
             border = BorderStroke(1.dp, AppTheme.safetyColors.warningBorder),
             modifier = Modifier.fillMaxWidth(),
@@ -333,7 +350,7 @@ fun CheckScreenshotScreen(
 
         result?.let { checked ->
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(4.dp),
                 color = palette.first,
                 border = BorderStroke(2.dp, palette.third),
                 modifier = Modifier.fillMaxWidth(),
@@ -377,7 +394,7 @@ fun CheckScreenshotScreen(
                     OutlinedButton(
                         onClick = { showExtractedText = !showExtractedText },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(2.dp),
                     ) {
                         Text(if (showExtractedText) copy.hideText else copy.viewText)
                     }
@@ -394,7 +411,7 @@ fun CheckScreenshotScreen(
                 val formattedAmount = String.format(Locale.ROOT, "%.2f", amount)
                 when {
                     !notificationAccessEnabled -> Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(4.dp),
                         color = AppTheme.safetyColors.warningContainer,
                         border = BorderStroke(1.dp, AppTheme.safetyColors.warningBorder),
                         modifier = Modifier.fillMaxWidth(),
@@ -416,7 +433,7 @@ fun CheckScreenshotScreen(
                                         notice = ScreenshotNotice.SETTINGS_ERROR
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(2.dp),
                             ) {
                                 Text(strings.payments.accessButton)
                             }
@@ -424,7 +441,7 @@ fun CheckScreenshotScreen(
                     }
 
                     matchingCredit != null -> Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(4.dp),
                         color = AppTheme.safetyColors.safeContainer,
                         border = BorderStroke(1.dp, AppTheme.safetyColors.safe),
                         modifier = Modifier.fillMaxWidth(),
@@ -441,7 +458,7 @@ fun CheckScreenshotScreen(
                     else -> {
                         val warning = strings.payments.matchMissing.format(formattedAmount)
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(4.dp),
                             color = AppTheme.safetyColors.dangerContainer,
                             border = BorderStroke(2.dp, AppTheme.safetyColors.danger),
                             modifier = Modifier.fillMaxWidth(),
@@ -474,6 +491,15 @@ fun CheckScreenshotScreen(
     }
 }
 
+private fun cleanupStaleCaptures(directory: File, keepUri: Uri?) {
+    val keepName = keepUri?.lastPathSegment
+    directory.listFiles()?.forEach { file ->
+        if (file.isFile && file.name != keepName) {
+            runCatching { file.delete() }
+        }
+    }
+}
+
 private fun decodeSampledBitmap(context: Context, uri: Uri, maxDimension: Int): ImageBitmap? =
     runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -484,7 +510,10 @@ private fun decodeSampledBitmap(context: Context, uri: Uri, maxDimension: Int): 
         while (bounds.outWidth / sampleSize > maxDimension || bounds.outHeight / sampleSize > maxDimension) {
             sampleSize *= 2
         }
-        val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        val decodeOpts = BitmapFactory.Options().apply {
+            inSampleSize = sampleSize
+            inPreferredConfig = Bitmap.Config.RGB_565
+        }
         context.contentResolver.openInputStream(uri)?.use { stream ->
             BitmapFactory.decodeStream(stream, null, decodeOpts)?.asImageBitmap()
         }
@@ -510,7 +539,7 @@ private fun FieldLine(label: String, value: String) {
 @Composable
 private fun NoticeCard(title: String, body: String) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(4.dp),
         color = AppTheme.safetyColors.warningContainer,
         border = BorderStroke(1.dp, AppTheme.safetyColors.warningBorder),
         modifier = Modifier.fillMaxWidth(),
