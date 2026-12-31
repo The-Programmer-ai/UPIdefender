@@ -50,6 +50,13 @@ object PaymentLogRepository {
         persist(context, credits)
     }
 
+    @Synchronized
+    fun clearHistory(context: Context) {
+        cachedCredits = emptyList()
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().remove(KEY_CREDITS).apply()
+    }
+
     fun matchingCredit(
         context: Context,
         amountRupees: Double,

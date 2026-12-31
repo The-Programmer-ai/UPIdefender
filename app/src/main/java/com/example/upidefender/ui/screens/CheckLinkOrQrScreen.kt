@@ -242,7 +242,7 @@ fun CheckLinkOrQrScreen(
         // Primary Scan QR Code button card
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(4.dp),
+            shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
         ) {
@@ -255,7 +255,7 @@ fun CheckLinkOrQrScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 58.dp),
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -283,7 +283,7 @@ fun CheckLinkOrQrScreen(
         // Paste / Type Message or Link section
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(4.dp),
+            shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
         ) {
@@ -316,7 +316,7 @@ fun CheckLinkOrQrScreen(
                         .heightIn(min = 112.dp),
                     minLines = 3,
                     maxLines = 6,
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
@@ -332,7 +332,7 @@ fun CheckLinkOrQrScreen(
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(2.dp),
+                        shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -360,7 +360,7 @@ fun CheckLinkOrQrScreen(
                                 notice = ScannerNotice.NONE
                             },
                             modifier = Modifier.heightIn(min = 48.dp),
-                            shape = RoundedCornerShape(2.dp),
+                            shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                             colors = ButtonDefaults.outlinedButtonColors(
@@ -381,7 +381,7 @@ fun CheckLinkOrQrScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 52.dp),
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = safetyColors.teal,
                         contentColor = Color.White,
@@ -433,7 +433,7 @@ fun CheckLinkOrQrScreen(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(4.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = noticeBg,
                 border = BorderStroke(1.dp, noticeBorder),
             ) {
@@ -451,7 +451,7 @@ fun CheckLinkOrQrScreen(
             if (analysisResult.nextStepKey == com.example.upidefender.analyzer.NextStepKey.EMPTY_INPUT) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = safetyColors.warningContainer,
                     border = BorderStroke(1.dp, safetyColors.warningBorder),
                 ) {
@@ -528,7 +528,7 @@ private fun AnalysisResultCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(18.dp),
         color = containerColor,
         border = BorderStroke(2.dp, borderColor),
     ) {
@@ -589,7 +589,7 @@ private fun AnalysisResultCard(
 
             // Detected type badge
             Surface(
-                shape = RoundedCornerShape(2.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = accentColor.copy(alpha = 0.14f),
             ) {
                 Text(
@@ -604,7 +604,7 @@ private fun AnalysisResultCard(
             if (result.extractedFields.isNotEmpty()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
                     border = BorderStroke(1.dp, borderColor.copy(alpha = 0.45f)),
                 ) {
@@ -676,7 +676,7 @@ private fun AnalysisResultCard(
             // Recommended next step box
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(4.dp),
+                shape = RoundedCornerShape(12.dp),
                 color = accentColor.copy(alpha = 0.14f),
                 border = BorderStroke(1.dp, accentColor.copy(alpha = 0.5f)),
             ) {
@@ -713,7 +713,7 @@ private fun AnalysisResultCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 50.dp),
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = safetyColors.danger,
                         contentColor = Color.White,

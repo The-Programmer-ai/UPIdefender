@@ -52,6 +52,7 @@ import com.example.upidefender.tts.TtsManager
 import com.example.upidefender.tts.TtsStatus
 import com.example.upidefender.ui.components.LanguageSwitcherBar
 import com.example.upidefender.ui.components.ListenToggleButton
+import com.example.upidefender.ui.components.SoundboxToggleCard
 import com.example.upidefender.ui.components.TtsStatusBanner
 import com.example.upidefender.ui.theme.AppTheme
 import kotlinx.coroutines.delay
@@ -62,6 +63,8 @@ fun RecentPaymentsScreen(
     selectedLanguage: Language,
     strings: LocalizedStrings,
     ttsStatus: TtsStatus,
+    soundboxEnabled: Boolean,
+    onSoundboxToggle: (Boolean) -> Unit,
     onLanguageSelected: (Language) -> Unit,
     onBack: () -> Unit,
     onSpeakText: (String) -> Unit,
@@ -116,10 +119,15 @@ fun RecentPaymentsScreen(
 
         LanguageSwitcherBar(selectedLanguage, onLanguageSelected)
         TtsStatusBanner(ttsStatus, strings, onInstallVoice)
+        SoundboxToggleCard(
+            checked = soundboxEnabled,
+            onCheckedChange = onSoundboxToggle,
+            strings = strings,
+        )
 
         if (!accessEnabled) {
             Surface(
-                shape = RoundedCornerShape(4.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = AppTheme.safetyColors.tealContainer,
                 border = BorderStroke(1.5.dp, AppTheme.safetyColors.teal.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth(),
@@ -147,13 +155,13 @@ fun RecentPaymentsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(2.dp),
+                        shape = RoundedCornerShape(12.dp),
                     ) {
                         Text(copy.accessButton)
                     }
                     if (settingsOpenFailed) {
                         Surface(
-                            shape = RoundedCornerShape(2.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = AppTheme.safetyColors.warningContainer,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -175,7 +183,7 @@ fun RecentPaymentsScreen(
         } else {
             if (credits.isEmpty()) {
                 Surface(
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(18.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     modifier = Modifier.fillMaxWidth(),
@@ -193,7 +201,7 @@ fun RecentPaymentsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(12.dp),
                 ) {
                     Text(copy.demoButton)
                 }
@@ -220,7 +228,7 @@ fun RecentPaymentsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(12.dp),
                 ) {
                     Text(copy.demoButton)
                 }
@@ -247,7 +255,7 @@ private fun PaymentRow(
     val senderLabel = resolveSenderLabel(payment, strings)
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(16.dp),
         border = BorderStroke(
             1.dp,
             if (payment.isDemo) AppTheme.safetyColors.warningBorder else MaterialTheme.colorScheme.outline,

@@ -116,13 +116,13 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = DarkOutline,
 )
 
-/** Crisp, legacy square-cornered shapes across all Material 3 components. */
+/** Clean rounded shapes across Material 3 components. */
 val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(2.dp),
-    small = RoundedCornerShape(2.dp),
-    medium = RoundedCornerShape(4.dp),
-    large = RoundedCornerShape(4.dp),
-    extraLarge = RoundedCornerShape(6.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
 val LocalSafetyColors = staticCompositionLocalOf { LightSafetyColors }

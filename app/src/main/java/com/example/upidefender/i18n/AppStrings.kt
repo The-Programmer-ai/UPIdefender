@@ -59,6 +59,20 @@ data class PaymentStrings(
     val matchFound: String,
     val matchMissing: String,
     val accessUnavailable: String,
+    val soundboxLabel: String,
+    val soundboxSubtitle: String,
+    val soundboxAnnouncement: String,
+)
+
+data class SettingsStrings(
+    val buttonDescription: String,
+    val title: String,
+    val defaultLanguageLabel: String,
+    val defaultLanguageHint: String,
+    val clearCacheTitle: String,
+    val clearCacheSubtitle: String,
+    val clearCacheButton: String,
+    val clearedToast: String,
 )
 
 data class SafetyLimitsStrings(
@@ -119,6 +133,7 @@ data class LocalizedStrings(
     val privacyFooterNote: String,
     // Feature string bundles
     val safetyLimits: SafetyLimitsStrings,
+    val settings: SettingsStrings,
     val screenshot: ScreenshotStrings,
     val payments: PaymentStrings,
     val analyzer: AnalyzerStrings,
@@ -252,6 +267,19 @@ object AppStrings {
             matchFound = "Matching ₹%s credit alert found on your phone (%s). Still confirm in your UPI app.",
             matchMissing = "WARNING: No ₹%s payment notification was received on this phone! Do NOT hand over goods until your own UPI app shows the money.",
             accessUnavailable = "Notification access is off, so this screenshot cannot be cross-checked against payment alerts.",
+            soundboxLabel = "Read incoming payments aloud",
+            soundboxSubtitle = "Speaks real credit alerts like a Soundbox when Notification Access is ON.",
+            soundboxAnnouncement = "₹%s received",
+        ),
+        settings = SettingsStrings(
+            buttonDescription = "Settings",
+            title = "Settings",
+            defaultLanguageLabel = "Default language",
+            defaultLanguageHint = "Used across the app and for spoken payment alerts.",
+            clearCacheTitle = "Clear cache & history",
+            clearCacheSubtitle = "Deletes saved payment alert logs and temporary screenshot photos on this phone.",
+            clearCacheButton = "Clear cache & history",
+            clearedToast = "Cache and payment history cleared.",
         ),
         analyzer = AnalyzerAppStrings.of(Language.EN),
     )
@@ -376,6 +404,19 @@ object AppStrings {
             matchFound = "₹%s का मिलता-जुलता क्रेडिट अलर्ट आपके फ़ोन पर मिला (%s)। फिर भी अपने UPI ऐप में जाँचें।",
             matchMissing = "चेतावनी: इस फ़ोन पर ₹%s का भुगतान अलर्ट नहीं आया! अपने UPI ऐप में पैसे दिखने तक सामान न दें।",
             accessUnavailable = "नोटिफ़िकेशन अनुमति बंद है, इसलिए इस स्क्रीनशॉट का भुगतान अलर्ट से मिलान नहीं हो सका।",
+            soundboxLabel = "आने वाले भुगतान बोलकर सुनाएँ",
+            soundboxSubtitle = "नोटिफ़िकेशन अनुमति चालू होने पर असली क्रेडिट अलर्ट साउंडबॉक्स की तरह बोलेगा।",
+            soundboxAnnouncement = "%s रुपये प्राप्त हुए",
+        ),
+        settings = SettingsStrings(
+            buttonDescription = "सेटिंग्स",
+            title = "सेटिंग्स",
+            defaultLanguageLabel = "डिफ़ॉल्ट भाषा",
+            defaultLanguageHint = "पूरे ऐप और बोलकर सुनाने वाले भुगतान अलर्ट के लिए उपयोग होगी।",
+            clearCacheTitle = "कैश और हिस्ट्री साफ़ करें",
+            clearCacheSubtitle = "इस फ़ोन पर सहेजे गए भुगतान अलर्ट लॉग और अस्थायी स्क्रीनशॉट फ़ोटो हटाता है।",
+            clearCacheButton = "कैश और हिस्ट्री साफ़ करें",
+            clearedToast = "कैश और भुगतान हिस्ट्री साफ़ हो गई।",
         ),
         analyzer = AnalyzerAppStrings.of(Language.HI),
     )
@@ -500,6 +541,19 @@ object AppStrings {
             matchFound = "₹%s-এর মেলা ক্রেডিট অ্যালার্ট আপনার ফোনে পাওয়া গেছে (%s)। তবুও নিজের UPI অ্যাপে যাচাই করুন।",
             matchMissing = "সতর্কতা: এই ফোনে ₹%s-এর কোনও পেমেন্ট নোটিফিকেশন আসেনি! নিজের UPI অ্যাপে টাকা না দেখা পর্যন্ত পণ্য দেবেন না।",
             accessUnavailable = "নোটিফিকেশন অ্যাক্সেস বন্ধ, তাই এই স্ক্রিনশটটি পেমেন্ট অ্যালার্টের সঙ্গে মেলানো যায়নি।",
+            soundboxLabel = "আসা পেমেন্ট জোরে পড়ে শোনান",
+            soundboxSubtitle = "নোটিফিকেশন অ্যাক্সেস চালু থাকলে আসল ক্রেডিট অ্যালার্ট সাউন্ডবক্সের মতো বলবে।",
+            soundboxAnnouncement = "%s টাকা পাওয়া গেছে",
+        ),
+        settings = SettingsStrings(
+            buttonDescription = "সেটিংস",
+            title = "সেটিংস",
+            defaultLanguageLabel = "ডিফল্ট ভাষা",
+            defaultLanguageHint = "পুরো অ্যাপ ও বলার পেমেন্ট অ্যালার্টের জন্য ব্যবহৃত হবে।",
+            clearCacheTitle = "ক্যাশে ও ইতিহাস মুছুন",
+            clearCacheSubtitle = "এই ফোনে জমা থাকা পেমেন্ট অ্যালার্ট লগ ও অস্থায়ী স্ক্রিনশট ছবি মুছে ফেলে।",
+            clearCacheButton = "ক্যাশে ও ইতিহাস মুছুন",
+            clearedToast = "ক্যাশে ও পেমেন্ট ইতিহাস মুছে ফেলা হয়েছে।",
         ),
         analyzer = AnalyzerAppStrings.of(Language.BN),
     )

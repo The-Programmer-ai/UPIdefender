@@ -29,6 +29,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -57,7 +60,7 @@ fun LanguageSwitcherBar(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         tonalElevation = 0.dp,
@@ -85,7 +88,7 @@ fun LanguageSwitcherBar(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 44.dp)
-                        .clip(RoundedCornerShape(2.dp))
+                        .clip(RoundedCornerShape(10.dp))
                         .background(containerColor)
                         .semantics { selected = isSelected }
                         .clickable(role = Role.Tab) { onLanguageSelected(language) }
@@ -121,7 +124,7 @@ fun ListenToggleButton(
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = 44.dp),
-        shape = RoundedCornerShape(2.dp),
+        shape = RoundedCornerShape(12.dp),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = activeColor,
@@ -190,7 +193,7 @@ fun TtsStatusBanner(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(14.dp),
         color = containerColor,
         border = BorderStroke(1.dp, borderColor),
     ) {
@@ -219,7 +222,7 @@ fun TtsStatusBanner(
                 OutlinedButton(
                     onClick = onInstallVoice,
                     modifier = Modifier.heightIn(min = 42.dp),
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, contentColor),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = contentColor),
                 ) {
@@ -263,7 +266,6 @@ fun AboutSafetyLimitsDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(4.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         icon = {
             Icon(
@@ -286,7 +288,7 @@ fun AboutSafetyLimitsDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Surface(
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = safetyColors.safeContainer,
                     border = BorderStroke(1.dp, safetyColors.safe.copy(alpha = 0.4f)),
                 ) {
@@ -338,3 +340,184 @@ fun AboutSafetyLimitsDialog(
         },
     )
 }
+
+/** Displays the app's launcher logo mark in a rounded container. */
+@Composable
+fun AppLogoBadge(
+    contentDescription: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .size(44.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(colorResource(R.color.ic_launcher_background)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = contentDescription,
+            tint = Color.White,
+            modifier = Modifier.size(42.dp),
+        )
+    }
+}
+
+/** Single toggle card enabling Paytm/PhonePe Soundbox-style credit speech alerts. */
+@Composable
+fun SoundboxToggleCard(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    strings: LocalizedStrings,
+    modifier: Modifier = Modifier,
+) {
+    val safetyColors = AppTheme.safetyColors
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = if (checked) safetyColors.safeContainer else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            width = if (checked) 1.5.dp else 1.dp,
+            color = if (checked) safetyColors.safe else MaterialTheme.colorScheme.outline,
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Switch) { onCheckedChange(!checked) }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_volume_up),
+                contentDescription = null,
+                tint = if (checked) safetyColors.safe else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = strings.payments.soundboxLabel,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = if (checked) safetyColors.onSafeContainer else MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = strings.payments.soundboxSubtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (checked) safetyColors.onSafeContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = Color.White,
+                    checkedTrackColor = safetyColors.safe,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+fun SettingsDialog(
+    selectedLanguage: Language,
+    strings: LocalizedStrings,
+    onLanguageSelected: (Language) -> Unit,
+    onClearCacheAndHistory: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val safetyColors = AppTheme.safetyColors
+    val settingsStrings = strings.settings
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        icon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_settings),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp),
+            )
+        },
+        title = {
+            Text(
+                text = settingsStrings.title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = settingsStrings.defaultLanguageLabel,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = settingsStrings.defaultLanguageHint,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    LanguageSwitcherBar(
+                        selectedLanguage = selectedLanguage,
+                        onLanguageSelected = onLanguageSelected,
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = settingsStrings.clearCacheTitle,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = settingsStrings.clearCacheSubtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        OutlinedButton(
+                            onClick = onClearCacheAndHistory,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 46.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.5.dp, safetyColors.danger),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = safetyColors.danger,
+                            ),
+                        ) {
+                            Text(
+                                text = settingsStrings.clearCacheButton,
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = strings.closeButton,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                )
+            }
+        },
+    )
+}
+

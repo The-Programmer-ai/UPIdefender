@@ -1,8 +1,8 @@
 package com.example.upidefender
 
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -24,9 +24,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.upidefender.i18n.AppStrings
 import com.example.upidefender.i18n.Language
+import com.example.upidefender.prefs.AppPreferences
 import com.example.upidefender.tts.TtsManager
 import com.example.upidefender.tts.TtsStatus
 import com.example.upidefender.ui.components.AboutSafetyLimitsDialog
+import com.example.upidefender.ui.components.SettingsDialog
 import com.example.upidefender.ui.screens.AppDestination
 import com.example.upidefender.ui.screens.CheckLinkOrQrScreen
 import com.example.upidefender.ui.screens.CheckScreenshotScreen
@@ -34,9 +36,6 @@ import com.example.upidefender.ui.screens.HomeScreen
 import com.example.upidefender.ui.screens.RecentPaymentsScreen
 import com.example.upidefender.ui.screens.ReportFraudSheet
 import com.example.upidefender.ui.theme.UPIdefenderTheme
-
-private const val PREFS_NAME = "upidefender_prefs"
-private const val KEY_LANGUAGE_CODE = "selected_language_code"
 
 class MainActivity : ComponentActivity() {
     private var incomingSharedText by mutableStateOf<String?>(null)
@@ -77,16 +76,17 @@ fun UPIdefenderApp(
     onSharedTextConsumed: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val prefs = remember(context) {
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    }
 
     var selectedLanguage by rememberSaveable {
-        mutableStateOf(Language.fromCode(prefs.getString(KEY_LANGUAGE_CODE, Language.EN.code)))
+        mutableStateOf(AppPreferences.getLanguage(context))
+    }
+    var soundboxEnabled by rememberSaveable {
+        mutableStateOf(AppPreferences.isSoundboxEnabled(context))
     }
     var currentDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
     var showFraudSheet by rememberSaveable { mutableStateOf(false) }
     var showSafetyLimitsDialog by rememberSaveable { mutableStateOf(false) }
+    var showSettingsDialog by rememberSaveable { mutableStateOf(false) }
     var ttsStatus by remember { mutableStateOf<TtsStatus>(TtsStatus.Initializing) }
 
     val ttsManager = remember(context) {
@@ -116,8 +116,13 @@ fun UPIdefenderApp(
         if (language == selectedLanguage) return
         ttsManager.stop()
         selectedLanguage = language
-        prefs.edit().putString(KEY_LANGUAGE_CODE, language.code).apply()
+        AppPreferences.setLanguage(context, language)
         ttsManager.setLanguage(language)
+    }
+
+    fun toggleSoundbox(enabled: Boolean) {
+        soundboxEnabled = enabled
+        AppPreferences.setSoundboxEnabled(context, enabled)
     }
 
     fun toggleSpeech(utteranceId: String, text: String) {
@@ -134,7 +139,7 @@ fun UPIdefenderApp(
         }
     }
 
-    BackHandler(enabled = currentDestination != AppDestination.HOME && !showFraudSheet && !showSafetyLimitsDialog) {
+    BackHandler(enabled = currentDestination != AppDestination.HOME && !showFraudSheet && !showSafetyLimitsDialog && !showSettingsDialog) {
         ttsManager.stop()
         currentDestination = AppDestination.HOME
     }
@@ -150,6 +155,8 @@ fun UPIdefenderApp(
                 selectedLanguage = selectedLanguage,
                 strings = strings,
                 ttsStatus = ttsStatus,
+                soundboxEnabled = soundboxEnabled,
+                onSoundboxToggle = ::toggleSoundbox,
                 onLanguageSelected = ::switchLanguage,
                 onOpenDestination = { destination ->
                     ttsManager.stop()
@@ -169,6 +176,10 @@ fun UPIdefenderApp(
                 onOpenSafetyLimits = {
                     ttsManager.stop()
                     showSafetyLimitsDialog = true
+                },
+                onOpenSettings = {
+                    ttsManager.stop()
+                    showSettingsDialog = true
                 },
                 modifier = contentModifier,
             )
@@ -215,6 +226,8 @@ fun UPIdefenderApp(
                 selectedLanguage = selectedLanguage,
                 strings = strings,
                 ttsStatus = ttsStatus,
+                soundboxEnabled = soundboxEnabled,
+                onSoundboxToggle = ::toggleSoundbox,
                 onLanguageSelected = ::switchLanguage,
                 onBack = {
                     ttsManager.stop()
@@ -258,6 +271,21 @@ fun UPIdefenderApp(
                 },
             )
         }
+
+        if (showSettingsDialog) {
+            SettingsDialog(
+                selectedLanguage = selectedLanguage,
+                strings = strings,
+                onLanguageSelected = ::switchLanguage,
+                onClearCacheAndHistory = {
+                    AppPreferences.clearCacheAndHistory(context)
+                    Toast.makeText(context, strings.settings.clearedToast, Toast.LENGTH_SHORT).show()
+                },
+                onDismiss = {
+                    showSettingsDialog = false
+                },
+            )
+        }
     }
 }
 
@@ -269,6 +297,8 @@ private fun HomeScreenPreviewEn() {
             selectedLanguage = Language.EN,
             strings = AppStrings.of(Language.EN),
             ttsStatus = TtsStatus.Ready(Language.EN),
+            soundboxEnabled = true,
+            onSoundboxToggle = {},
             onLanguageSelected = {},
             onOpenDestination = {},
             onToggleSafetySpeech = {},
@@ -276,6 +306,7 @@ private fun HomeScreenPreviewEn() {
             onInstallVoice = {},
             onOpenReportFraud = {},
             onOpenSafetyLimits = {},
+            onOpenSettings = {},
         )
     }
 }
@@ -288,6 +319,8 @@ private fun HomeScreenPreviewHi() {
             selectedLanguage = Language.HI,
             strings = AppStrings.of(Language.HI),
             ttsStatus = TtsStatus.LanguageMissing(Language.HI),
+            soundboxEnabled = false,
+            onSoundboxToggle = {},
             onLanguageSelected = {},
             onOpenDestination = {},
             onToggleSafetySpeech = {},
@@ -295,6 +328,7 @@ private fun HomeScreenPreviewHi() {
             onInstallVoice = {},
             onOpenReportFraud = {},
             onOpenSafetyLimits = {},
+            onOpenSettings = {},
         )
     }
 }
@@ -307,6 +341,8 @@ private fun HomeScreenPreviewBn() {
             selectedLanguage = Language.BN,
             strings = AppStrings.of(Language.BN),
             ttsStatus = TtsStatus.Ready(Language.BN),
+            soundboxEnabled = true,
+            onSoundboxToggle = {},
             onLanguageSelected = {},
             onOpenDestination = {},
             onToggleSafetySpeech = {},
@@ -314,6 +350,7 @@ private fun HomeScreenPreviewBn() {
             onInstallVoice = {},
             onOpenReportFraud = {},
             onOpenSafetyLimits = {},
+            onOpenSettings = {},
         )
     }
 }

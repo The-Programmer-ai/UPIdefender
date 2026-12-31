@@ -26,6 +26,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -52,8 +53,10 @@ import com.example.upidefender.i18n.Language
 import com.example.upidefender.i18n.LocalizedStrings
 import com.example.upidefender.tts.TtsManager
 import com.example.upidefender.tts.TtsStatus
+import com.example.upidefender.ui.components.AppLogoBadge
 import com.example.upidefender.ui.components.LanguageSwitcherBar
 import com.example.upidefender.ui.components.ListenToggleButton
+import com.example.upidefender.ui.components.SoundboxToggleCard
 import com.example.upidefender.ui.components.TtsStatusBanner
 import com.example.upidefender.ui.components.dial1930
 import com.example.upidefender.ui.components.openCybercrimePortal
@@ -64,6 +67,8 @@ fun HomeScreen(
     selectedLanguage: Language,
     strings: LocalizedStrings,
     ttsStatus: TtsStatus,
+    soundboxEnabled: Boolean,
+    onSoundboxToggle: (Boolean) -> Unit,
     onLanguageSelected: (Language) -> Unit,
     onOpenDestination: (AppDestination) -> Unit,
     onToggleSafetySpeech: () -> Unit,
@@ -71,6 +76,7 @@ fun HomeScreen(
     onInstallVoice: () -> Unit,
     onOpenReportFraud: () -> Unit,
     onOpenSafetyLimits: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val safetyColors = AppTheme.safetyColors
@@ -97,20 +103,7 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_shield_warning),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(26.dp),
-                    )
-                }
+                AppLogoBadge(contentDescription = strings.appName)
                 Column {
                     Text(
                         text = strings.appName,
@@ -125,12 +118,26 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(4.dp))
+
+            IconButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.size(44.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_settings),
+                    contentDescription = strings.settings.buttonDescription,
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+
+            Spacer(modifier = Modifier.width(4.dp))
 
             Button(
                 onClick = onOpenReportFraud,
                 modifier = Modifier.heightIn(min = 44.dp),
-                shape = RoundedCornerShape(2.dp),
+                shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = safetyColors.danger,
@@ -162,6 +169,13 @@ fun HomeScreen(
             ttsStatus = ttsStatus,
             strings = strings,
             onInstallVoice = onInstallVoice,
+        )
+
+        // Single Soundbox toggle: read incoming real credit payments aloud
+        SoundboxToggleCard(
+            checked = soundboxEnabled,
+            onCheckedChange = onSoundboxToggle,
+            strings = strings,
         )
 
         // 3 large shopkeeper action cards
@@ -221,9 +235,9 @@ fun HomeScreen(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .clickable(role = Role.Button, onClick = onOpenSafetyLimits),
-            shape = RoundedCornerShape(4.dp),
+            shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         ) {
@@ -278,9 +292,9 @@ private fun LargeActionCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
         shadowElevation = 1.dp,
@@ -295,7 +309,7 @@ private fun LargeActionCard(
             Box(
                 modifier = Modifier
                     .size(58.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(iconContainerColor),
                 contentAlignment = Alignment.Center,
             ) {
@@ -356,7 +370,7 @@ private fun SafetyGuideCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(18.dp),
         color = safetyColors.warningContainer,
         border = BorderStroke(1.5.dp, safetyColors.warningBorder),
     ) {
@@ -454,9 +468,9 @@ private fun SafetyGuideCard(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable(role = Role.Checkbox, onClick = onToggle),
-                        shape = RoundedCornerShape(2.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = if (isChecked) {
                             safetyColors.safeContainer
                         } else {
@@ -501,7 +515,7 @@ private fun SafetyGuideCard(
             if (allChecked) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(2.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = safetyColors.safeContainer,
                 ) {
                     Row(
@@ -545,7 +559,7 @@ private fun EmergencyReportingCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(18.dp),
         color = safetyColors.dangerContainer,
         border = BorderStroke(1.5.dp, safetyColors.danger),
     ) {
@@ -599,7 +613,7 @@ private fun EmergencyReportingCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(2.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = safetyColors.danger,
                     contentColor = Color.White,
@@ -622,7 +636,7 @@ private fun EmergencyReportingCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
-                shape = RoundedCornerShape(2.dp),
+                shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.5.dp, safetyColors.danger),
                 colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = safetyColors.onDangerContainer,
@@ -647,7 +661,7 @@ private fun EmergencyReportingCard(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable(role = Role.Button, onClick = onOpenDetails)
                     .padding(vertical = 4.dp),
             )

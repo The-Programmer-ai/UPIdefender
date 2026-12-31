@@ -230,7 +230,7 @@ fun CheckScreenshotScreen(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 54.dp),
-                shape = RoundedCornerShape(2.dp),
+                shape = RoundedCornerShape(12.dp),
             ) {
                 Text(copy.pickImage, maxLines = 2)
             }
@@ -252,14 +252,14 @@ fun CheckScreenshotScreen(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 54.dp),
-                shape = RoundedCornerShape(2.dp),
+                shape = RoundedCornerShape(12.dp),
             ) {
                 Text(copy.takePhoto, maxLines = 2)
             }
         }
 
         Surface(
-            shape = RoundedCornerShape(4.dp),
+            shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             modifier = Modifier.fillMaxWidth(),
@@ -298,7 +298,7 @@ fun CheckScreenshotScreen(
         }
 
         Surface(
-            shape = RoundedCornerShape(4.dp),
+            shape = RoundedCornerShape(14.dp),
             color = AppTheme.safetyColors.warningContainer,
             border = BorderStroke(1.dp, AppTheme.safetyColors.warningBorder),
             modifier = Modifier.fillMaxWidth(),
@@ -350,7 +350,7 @@ fun CheckScreenshotScreen(
 
         result?.let { checked ->
             Surface(
-                shape = RoundedCornerShape(4.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = palette.first,
                 border = BorderStroke(2.dp, palette.third),
                 modifier = Modifier.fillMaxWidth(),
@@ -394,7 +394,7 @@ fun CheckScreenshotScreen(
                     OutlinedButton(
                         onClick = { showExtractedText = !showExtractedText },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(2.dp),
+                        shape = RoundedCornerShape(12.dp),
                     ) {
                         Text(if (showExtractedText) copy.hideText else copy.viewText)
                     }
@@ -411,7 +411,7 @@ fun CheckScreenshotScreen(
                 val formattedAmount = String.format(Locale.ROOT, "%.2f", amount)
                 when {
                     !notificationAccessEnabled -> Surface(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = AppTheme.safetyColors.warningContainer,
                         border = BorderStroke(1.dp, AppTheme.safetyColors.warningBorder),
                         modifier = Modifier.fillMaxWidth(),
@@ -433,7 +433,7 @@ fun CheckScreenshotScreen(
                                         notice = ScreenshotNotice.SETTINGS_ERROR
                                     }
                                 },
-                                shape = RoundedCornerShape(2.dp),
+                                shape = RoundedCornerShape(12.dp),
                             ) {
                                 Text(strings.payments.accessButton)
                             }
@@ -441,7 +441,7 @@ fun CheckScreenshotScreen(
                     }
 
                     matchingCredit != null -> Surface(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = RoundedCornerShape(14.dp),
                         color = AppTheme.safetyColors.safeContainer,
                         border = BorderStroke(1.dp, AppTheme.safetyColors.safe),
                         modifier = Modifier.fillMaxWidth(),
@@ -458,7 +458,7 @@ fun CheckScreenshotScreen(
                     else -> {
                         val warning = strings.payments.matchMissing.format(formattedAmount)
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
+                            shape = RoundedCornerShape(14.dp),
                             color = AppTheme.safetyColors.dangerContainer,
                             border = BorderStroke(2.dp, AppTheme.safetyColors.danger),
                             modifier = Modifier.fillMaxWidth(),
@@ -539,7 +539,7 @@ private fun FieldLine(label: String, value: String) {
 @Composable
 private fun NoticeCard(title: String, body: String) {
     Surface(
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(14.dp),
         color = AppTheme.safetyColors.warningContainer,
         border = BorderStroke(1.dp, AppTheme.safetyColors.warningBorder),
         modifier = Modifier.fillMaxWidth(),
